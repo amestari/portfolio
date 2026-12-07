@@ -241,6 +241,18 @@ def main(origine, sortie):
             f.set("value", nouveau)
             for run in f.iter("run"):
                 run.text = nouveau
+    # Carte de chaleur : légende en français, carrés plus grands
+    for f in r.iter("format"):
+        if (f.get("value") or "").startswith("Moy. Stress_Level_num"):
+            f.set("value", "Stress moyen (1 à 3)")
+            for run in f.iter("run"):
+                run.text = "Stress moyen (1 à 3)"
+    for pane in feuilles["Carte de chaleur"].iter("pane"):
+        regle = pane.find("style/style-rule[@element='mark']")
+        if regle is not None:
+            for ancien in regle.findall("format[@attr='size']"):
+                regle.remove(ancien)
+            etree.SubElement(regle, "format", attr="size", value="3.5")
     # Pied de page : la source est signalée comme synthétique
     for run in r.iter("run"):
         if run.text and "Technology Usage Survey (2025)" in run.text:
