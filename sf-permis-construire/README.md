@@ -12,7 +12,7 @@ Projet Data & Business Intelligence, ECAM-EPMI (cycle ingénieur, Convergence É
 |---|---|
 | Données | 1 128 405 lignes de permis et 682 132 contacts (DataSF), 2013-2019 |
 | Outils | PostgreSQL, pgAdmin, SQL (CTE, fonctions de fenêtrage, percentiles, jointures), HTML/JavaScript pour le tableau de bord |
-| Livrables | 20 indicateurs en SQL, tableau de bord interactif, présentation |
+| Livrables | 20 indicateurs en SQL, tableau de bord interactif, [présentation (PDF)](presentation/presentation.pdf) |
 
 ## Ce que montrent les données
 
@@ -62,6 +62,8 @@ tableau-de-bord/
   modele.html           page du tableau de bord
   construire.py         insère les résultats dans la page
   index.html            page finale, autonome
+presentation/
+  presentation.pdf      support de soutenance, 17 diapositives
 ```
 
 ## Choix techniques
