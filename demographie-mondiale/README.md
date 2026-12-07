@@ -38,11 +38,16 @@ Quatre tableaux de bord interactifs sur la population de 233 pays et territoires
 
 Le détail et les chiffres avant / après sont dans le [notebook d'audit](notebooks/analyse.ipynb).
 
-Version d'origine, pour comparaison :
+Le même tableau de bord avant et après correction :
 
-![Tableau de bord d'origine](figures/origine/dashboard3.png)
+| Avant | Après |
+|---|---|
+| ![Avant](figures/origine/dashboard3.png) | ![Après](figures/tableau/dashboard3.png) |
 
 ## Le classeur Tableau
+
+![Tableau de bord 4 corrigé](figures/tableau/dashboard4.png)
+
 
 - [`tableau/population_mondiale_2025.twbx`](tableau/population_mondiale_2025.twbx) : version corrigée, à ouvrir avec Tableau Public ou Tableau Desktop.
 - [`tableau/population_mondiale_2025_origine.twbx`](tableau/population_mondiale_2025_origine.twbx) : version rendue en cours.
