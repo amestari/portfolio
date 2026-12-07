@@ -86,3 +86,9 @@ Le même tableau de bord avant et après correction :
 Tableau de bord de synthèse corrigé : les nuages de points montrent maintenant les 10 000 répondants, sans aucune tendance.
 
 ![Tableau de bord de synthèse corrigé](figures/tableau/dashboard4.png)
+
+Les deux autres tableaux de bord corrigés :
+
+![Profil des répondants](figures/tableau/dashboard1.png)
+
+![Habitudes quotidiennes](figures/tableau/dashboard3.png)
