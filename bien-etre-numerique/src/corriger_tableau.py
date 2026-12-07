@@ -76,7 +76,7 @@ CHAMPS = {
     "[Calculation_6440077164210569220]": ("Stress moyen", "n#,##0.00;-#,##0.00"),
     "[Calculation_14988610441289807]": ("Santé mentale (1 à 4)", "n#,##0.0;-#,##0.0"),
     "[Calculation_14988610441814096]": ("Indice composite de bien-être (inclut le sommeil)", "n#,##0.0;-#,##0.0"),
-    "[Calculation_6873337524255465472]": ("Indice d'usage numérique (heures pondérées)", "n#,##0.0;-#,##0.0"),
+    "[Calculation_6873337524255465472]": ("Indice d'usage", "n#,##0.0;-#,##0.0"),
     "[Calculation_6440077164209283073]": ("Âge moyen", "n#,##0.0;-#,##0.0"),
     "[Calculation_6440077164209434626]": ("Temps d'écran moyen", "n#,##0.0;-#,##0.0"),
     "[Calculation_6923932651547078656]": ("Sommeil par heure d'écran", "n#,##0.00;-#,##0.00"),
@@ -266,6 +266,35 @@ def main(origine, sortie):
         if gf.get("function") == "member" and gf.get(f"{{{USER_NS}}}ui-action-filter"):
             gf.set("function", "level-members")
             del gf.attrib["member"]
+
+    # Profil des répondants : le camembert global fait doublon avec les camemberts par genre
+    GLOBAL = "Accès soutient psychologique global"
+    PAR_GENRE = "Accès soutient psychologique/Genre"
+    for a in list(r.iter("action")):
+        src = a.find("source")
+        if src is not None and src.get("worksheet") == GLOBAL:
+            a.getparent().remove(a)
+    for e in list(r.iter("worksheet", "window", "viewpoint", "thumbnail")):
+        if e.get("name") == GLOBAL:
+            e.getparent().remove(e)
+    for z in list(r.iter("zone")):
+        if z.get("name") == GLOBAL:
+            if z.get("type-v2") == "color":
+                z.set("name", PAR_GENRE)  # la légende Oui/Non reste, rattachée aux camemberts par genre
+            else:
+                z.getparent().remove(z)
+
+    # Habitudes quotidiennes : légendes d'âge en double (les barres sont déjà nommées sur l'axe)
+    for d in r.iter("dashboard"):
+        if d.get("name") != "usage numérique":
+            continue
+        for z in list(d.iter("zone")):
+            if z.get("type-v2") == "color" and z.get("name") in (
+                "réseaux sociaux par âge", "Score global d’usage numérique par âge"):
+                z.getparent().remove(z)
+            # le graphique réseaux sociaux reprend la place libérée
+            if z.get("name") == "réseaux sociaux par âge" and z.get("type-v2") is None and z.get("w") == "33279":
+                z.set("w", "51944")
 
     arbre.write(sortie, encoding="utf-8", xml_declaration=True)
     print("écrit :", sortie)
