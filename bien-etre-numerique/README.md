@@ -4,6 +4,8 @@ Projet de Business Intelligence sous Tableau, ECAM-EPMI (cycle ingénieur, Conve
 
 Quatre tableaux de bord sur le lien entre usage du numérique, sommeil, stress et santé mentale, à partir d'une enquête de 10 000 répondants. En auditant les données en Python, j'ai découvert que **le jeu de données est synthétique** : chaque variable est tirée au hasard, indépendamment des autres. Aucune des conclusions du projet d'origine ne tient. Ce dépôt documente cet audit.
 
+**[Voir les tableaux de bord corrigés en ligne sur Tableau Public](https://public.tableau.com/views/bien_etre_numerique-6/Bien-trenumriqueetquilibredevie)**
+
 ![Les 36 corrélations entre variables, toutes proches de zéro](figures/correlations.png)
 
 ## En bref
@@ -12,7 +14,7 @@ Quatre tableaux de bord sur le lien entre usage du numérique, sommeil, stress e
 |---|---|
 | Données | « Mental Health vs Technology Usage » (jeu publié en ligne) : 10 000 répondants, 14 colonnes |
 | Outils | Tableau, Python (pandas, SciPy, matplotlib), Jupyter |
-| Livrables | [Notebook d'audit](notebooks/audit.ipynb), classeur Tableau corrigé, [présentation (PDF)](presentation/presentation.pdf) |
+| Livrables | [Tableaux de bord en ligne](https://public.tableau.com/views/bien_etre_numerique-6/Bien-trenumriqueetquilibredevie), [notebook d'audit](notebooks/audit.ipynb), classeur Tableau corrigé, [présentation (PDF)](presentation/presentation.pdf) |
 
 ## Trois signes que les données sont fabriquées
 
