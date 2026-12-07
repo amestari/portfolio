@@ -66,6 +66,37 @@ PIEDS = {
     "Dashboard 3- Structure de la population mondiale": "Démographie mondiale 2025 – Structure de la population",
     "Tableau de bord 4": "Démographie mondiale 2025 – Dynamiques et corrélations",
 }
+# Titre de chaque feuille, réécrit en entier
+TITRES = {
+    "Carte - croissance démographique 2025": "Carte de la croissance démographique – 2025",
+    "Carte-répartition mondiale de la population": "Répartition mondiale de la population en 2025",
+    "Corrélation - croissance vs urbanisation": "Urbanisation et croissance démographique – 2025",
+    "Corrélation - Âge médian vs Croissance": "Âge médian et croissance démographique – 2025",
+    "Corrélation Urbanisation / Âge médian": "Urbanisation et âge médian (2025)",
+    "Densité moyenne par continent": "Densité de population par continent (hab./km²)",
+    "KPI – Urbanisation mondiale moyenne": "Population urbaine mondiale (2025)",
+    "KPI-Croissance anuelle": "Croissance annuelle mondiale",
+    "KPI-Densité moyenne mondiale (hab./km² – 2025)": "Densité mondiale (hab./km² – 2025)",
+    "KPI-Population mondiale": "Population mondiale (2025)",
+    "KPI-Urbanisation moyenne": "Population urbaine mondiale",
+    "KPI-Âge médian ": "Âge médian mondial",
+    "KPI-Âge médian mondial": "Âge médian mondial (2025)",
+    "Top 10 des pays en décroissance démographique (2025)": "Plus fortes baisses de population (pays de plus d'1 M d'hab.)",
+    "Top 10 – Croissance démographique 2025": "Plus fortes croissances (pays de plus d'1 M d'hab.)",
+    "Top 10 – Croissance démographique 2025 (2)": "Plus fortes croissances (pays de plus d'1 M d'hab.)",
+    "Urbanisation moyenne par continent": "Population urbaine par continent (2025)",
+    "classement des pays par population (2025)": "Les 10 pays les plus peuplés en 2025",
+    "Âge médian par continent": "Âge médian par continent (2025)",
+    "🔼 Croissance démographique maximale": "Croissance la plus forte",
+    "🔽 Décroissance démographique maximale": "Baisse la plus forte",
+}
+# Une couleur fixe par continent, la même dans tous les graphiques
+COULEURS = {"Afrique": "#f47230", "Asie": "#257de0", "Europe": "#6a4ce2",
+            "Amérique du Nord": "#00b894", "Amérique du Sud": "#f2a600", "Océanie": "#ee7fac"}
+TYPES_BASE = {"[Population 2025]": "integer", "[Yearly Change]": "real", "[Median Age]": "real",
+              "[Urban Pop %]": "real", "[Density (P/Km²)]": "integer", "[Fert. Rate]": "real",
+              "[Land Area (Km²)]": "integer", "[Net Change]": "real", "[World Share]": "real",
+              "[Migrants (net)]": "real"}
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍Æ]")
 
 
@@ -118,9 +149,27 @@ def main(origine, sortie):
         ds.insert(position, colonne(cle))
         position += 1
     existants = {c.get("name"): c for c in ds.findall("column")}
+    position = list(ds).index(ds.findall("column")[0])
     for nom, caption in LIBELLES.items():
         if nom in existants:
             existants[nom].set("caption", caption)
+        else:
+            ds.insert(position, etree.Element("column", caption=caption, datatype=TYPES_BASE[nom], name=nom,
+                                              role="measure", type="quantitative"))
+    densite.set("caption", "Densité pondérée (hab./km²)")
+    densite.set("default-format", "n#,##0")
+
+    # Couleurs des continents identiques partout
+    style = ds.find("style/style-rule")
+    noms_continent = [c.get("name") for c in ds.findall("column")
+                      if c.find("calculation") is not None and "CASE [Country" in c.find("calculation").get("formula", "")]
+    for enc in list(style.findall("encoding")):
+        if enc.get("field") in {f"[none:{n[1:-1]}:nk]" for n in noms_continent}:
+            style.remove(enc)
+    for nom in noms_continent:
+        enc = etree.SubElement(style, "encoding", attr="color", field=f"[none:{nom[1:-1]}:nk]", type="palette")
+        for cont, couleur in COULEURS.items():
+            etree.SubElement(etree.SubElement(enc, "map", to=couleur), "bucket").text = f'"{cont}"' 
     for dep in r.iter("datasource-dependencies"):
         for c in dep.findall("column"):
             if c.get("name") in LIBELLES:
@@ -172,7 +221,12 @@ def main(origine, sortie):
             view.insert(list(view).index(filtre) + 1, slices)
         etree.SubElement(slices, "column").text = f"{DS}.{inst_1m}"
 
-    # 4. Titres et textes : sans emojis ni chevrons
+    # 4. Titres : réécrits en entier ; autres textes : sans emojis ni chevrons
+    for nom_feuille, titre in TITRES.items():
+        runs = list(feuilles[nom_feuille].find("layout-options/title").iter("run"))
+        porteur = next((r_ for r_ in runs if r_.text and len(EMOJI.sub("", r_.text).strip("<> \n")) > 2), runs[0])
+        for r_ in runs:
+            r_.text = titre if r_ is porteur else ""
     for run in r.iter("run"):
         if run.text:
             t = EMOJI.sub("", run.text).replace("<", "").replace(">", "")
