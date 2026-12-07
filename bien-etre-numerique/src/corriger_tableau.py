@@ -22,6 +22,8 @@ from lxml import etree
 
 DS = "[federated.079rhih0e51n4913gnj0h1pza5d6]"
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿⏩-⏿️‍Æ]")
+# Dans les étiquettes, « Æ » marque un saut de paragraphe : on ne le retire pas
+EMOJI_SEUL = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FF\uFE0F\u200D]")
 
 TITRES = {
     "Accès soutient psychologique global": "Accès à un soutien psychologique",
@@ -46,7 +48,7 @@ TITRES = {
     "répartition âge": "Répartition des répondants par âge",
     "réseaux sociaux par âge": "Réseaux sociaux par tranche d'âge (h/jour)",
     "santé mental par genre": "Santé mentale par genre",
-    "stress moyen par genre": "Stress moyen par genre (1 à 3)",
+    "stress moyen par genre": "Stress moyen par genre",
     "stress moyen par âge": "Stress moyen par tranche d'âge (1 à 3)",
 }
 
@@ -65,6 +67,10 @@ CHAMPS = {
     "[Technology_Usage_Hours]": ("Usage technologique (h/jour)", "n#,##0.0;-#,##0.0"),
     "[Age]": ("Âge", None),
     "[Age (groupe)]": ("Tranche d'âge", None),
+    "[Age (groupe) (copie)_6891422291521871872]": ("Tranches d'âge", None),
+    "[Age (groupe) (copie 2)_6899796172091473920]": ("Classe d'âge", None),
+    "[Age (groupe) (copie 3)_6923932651547766785]": ("Âge (tranche)", None),
+    "[Age (groupe) (copie 4)_6933150957049171968]": ("Âge par tranche", None),
     "[Calculation_6440077164209553411]": ("Stress (1 à 3)", "n#,##0.00;-#,##0.00"),
     "[Calculation_6440077164210569220]": ("Stress moyen", "n#,##0.00;-#,##0.00"),
     "[Calculation_14988610441289807]": ("Santé mentale (1 à 4)", "n#,##0.0;-#,##0.0"),
@@ -226,8 +232,15 @@ def main(origine, sortie):
     # Étiquettes à l'intérieur des feuilles : emojis retirés, balises de champ <...> conservées
     for w in r.iter("worksheet"):
         for run in w.iter("run"):
-            if run.text and EMOJI.search(run.text):
-                run.text = EMOJI.sub("", run.text).lstrip(" ")
+            if run.text and EMOJI_SEUL.search(run.text):
+                run.text = EMOJI_SEUL.sub("", run.text).lstrip(" ")
+    # Titres de légendes et de filtres personnalisés
+    for f in r.iter("format"):
+        if f.get("attr") in ("title", "color") and (f.get("value") or "").strip() in ("Gender", "tranche Age", "Age (groupe)"):
+            nouveau = "Genre" if f.get("value").strip() == "Gender" else "Tranche d'âge"
+            f.set("value", nouveau)
+            for run in f.iter("run"):
+                run.text = nouveau
     # Pied de page : la source est signalée comme synthétique
     for run in r.iter("run"):
         if run.text and "Technology Usage Survey (2025)" in run.text:
