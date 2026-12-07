@@ -5,3 +5,4 @@
 | Projet | Sujet | Outils |
 |---|---|---|
 | [Permis de construire de San Francisco](sf-permis-construire/) | Analyse de 1,1 M de permis : volume, coûts, délais, acteurs du BTP | PostgreSQL, SQL, HTML/JavaScript |
+| [Classification des déchets](dechets-classification/) | Vision par ordinateur : 6 matières de déchets reconnues sur photo, 85 % sur le jeu de test | Python, TensorFlow / Keras, transfert learning |
