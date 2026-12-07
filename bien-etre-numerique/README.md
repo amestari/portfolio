@@ -77,6 +77,12 @@ figures/                            graphiques de l'audit et captures d'origine
 presentation/                       support de présentation (PDF)
 ```
 
-Tableau de bord d'origine, pour comparaison :
+Le même tableau de bord avant et après correction :
 
-![Tableau de bord d'origine](figures/origine/dashboard2.png)
+| Avant | Après |
+|---|---|
+| ![Avant](figures/origine/dashboard2.png) | ![Après](figures/tableau/dashboard2.png) |
+
+Tableau de bord de synthèse corrigé : les nuages de points montrent maintenant les 10 000 répondants, sans aucune tendance.
+
+![Tableau de bord de synthèse corrigé](figures/tableau/dashboard4.png)
