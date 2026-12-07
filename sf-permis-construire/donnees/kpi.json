@@ -1,0 +1,189 @@
+{
+  "_source": "Résultats des requêtes exécutées sous PostgreSQL / pgAdmin sur le jeu complet (building_permits : 1 128 405 lignes ; building_contacts : 682 132 lignes). Seules les lignes visibles à l'écran ont été conservées (en général les 8 premières).",
+  "kpi01_types": {
+    "colonnes": ["type", "nb_permis", "pct"],
+    "lignes": [
+      ["otc alterations permit", 823127, 72.95],
+      ["additions alterations or repairs", 260924, 23.12],
+      ["sign - erect", 18214, 1.61],
+      ["new construction wood frame", 12602, 1.12],
+      ["demolitions", 6821, 0.60],
+      ["wall or painted sign", 3735, 0.33],
+      ["new construction", 2216, 0.20],
+      ["grade or quarry or fill or excavation", 766, 0.07]
+    ]
+  },
+  "kpi02_annees": {
+    "colonnes": ["annee", "nb_permis", "variation"],
+    "lignes": [
+      [2013, 35230, null], [2014, 36645, 1415], [2015, 40242, 3597], [2016, 39690, -552],
+      [2017, 41480, 1790], [2018, 43100, 1620], [2019, 41948, -1152]
+    ]
+  },
+  "kpi03_quartiers": {
+    "colonnes": ["quartier", "nb_permis", "cout_moyen"],
+    "lignes": [
+      ["Financial District/South Beach", 122281, 218714], ["Sunset/Parkside", 70790, 18126],
+      ["Mission", 69480, 93421], ["West of Twin Peaks", 58788, 22197], ["Marina", 48664, 32757],
+      ["Outer Richmond", 45553, 24182], ["Pacific Heights", 45361, 44945], ["Castro/Upper Market", 45348, 33932]
+    ]
+  },
+  "kpi04_mois": {
+    "colonnes": ["mois", "nb_total", "moyenne_par_an"],
+    "lignes": [
+      ["Janvier", 19978, 2854], ["Février", 20536, 2933], ["Mars", 23562, 3366], ["Avril", 23346, 3335],
+      ["Mai", 24402, 3486], ["Juin", 24611, 3515], ["Juillet", 23774, 3396], ["Août", 25534, 3647],
+      ["Septembre", 25382, 3626], ["Octobre", 25519, 3645], ["Novembre", 21520, 3074], ["Décembre", 20171, 2881]
+    ]
+  },
+  "kpi05_couts_type": {
+    "colonnes": ["type", "nb_permis", "moyen", "min", "max", "median"],
+    "lignes": [
+      ["new construction", 2169, 18172241, 1, 537958646, 4600000],
+      ["new construction wood frame", 12496, 698430, 1, 140000000, 250000],
+      ["grade or quarry or fill or excavation", 732, 287983, 1, 10305256, 40000],
+      ["additions alterations or repairs", 260489, 108162, 1, 340000000, 14000],
+      ["demolitions", 1326, 62252, 1, 5500000, 15000],
+      ["otc alterations permit", 694202, 27425, 0, 921307000, 5500],
+      ["sign - erect", 16124, 4474, 1, 2100000, 2000],
+      ["wall or painted sign", 1485, 2311, 1, 300000, 800]
+    ]
+  },
+  "kpi06_revisions": {
+    "colonnes": ["type", "nb_avec_revision", "ecart_moyen", "nb_depassements", "nb_economies"],
+    "lignes": [
+      ["new construction", 1002, 7941569, 669, 37],
+      ["new construction wood frame", 5988, 247119, 4427, 339],
+      ["grade or quarry or fill or excavation", 384, 223890, 127, 8],
+      ["additions alterations or repairs", 90551, 39146, 37923, 2254],
+      ["demolitions", 1077, 35524, 246, 21],
+      ["otc alterations permit", 483603, 3149, 60866, 4939],
+      ["sign - erect", 6320, 174, 320, 79],
+      ["wall or painted sign", 1044, -250, 19, 13]
+    ]
+  },
+  "kpi07_plus_chers": {
+    "colonnes": ["permis", "type", "quartier", "adresse", "estime", "revise", "statut"],
+    "lignes": [
+      ["9821502", "otc alterations permit", "South of Market", "875 Stevenson", 921307000, null, "expired"],
+      ["201606149949", "new construction", "Mission Bay", "300 16th", 537958646, 780500000, "issued"],
+      ["201510301303", "new construction", "Financial District/South Beach", "50 01st", 520000000, 520000000, "issued"],
+      ["201903215849", "new construction", "Financial District/South Beach", "546 Howard", 449467000, null, "filed"],
+      ["201606200387", "new construction", "Mission", "49 South Van Ness / 1500 Mission", 400000000, 400000000, "issued"],
+      ["201406239136", "additions alterations or repairs", "South of Market", "747 Howard", 340000000, 266061486, "issued"],
+      ["201303132080", "new construction", "Financial District/South Beach", "101 01st", 272000000, 336200000, "issued"],
+      ["201510301302", "new construction", "Financial District/South Beach", "526 Mission", 270000000, 270000000, "issued"],
+      ["8110630", "otc alterations permit", "Outer Mission", "21 Shawnee", 263000900, null, "complete"]
+    ]
+  },
+  "kpi08_couts_quartier": {
+    "colonnes": ["quartier", "nb_permis", "total_estime", "total_revise", "cout_moyen"],
+    "lignes": [
+      ["Financial District/South Beach", 115393, 25238115111, 20795277746, 218714],
+      ["South of Market", 30232, 10727686642, 7670469365, 354845],
+      ["Mission Bay", 8049, 6005227062, 6655137547, 746084],
+      ["Bayview Hunters Point", 28478, 5532762787, 4389687667, 194282],
+      ["Mission", 57531, 5374590225, 4802151699, 93421],
+      ["Tenderloin", 20300, 5236752511, 3933168264, 257968],
+      ["Chinatown", 20660, 2488972539, 1521821046, 120473],
+      ["Potrero Hill", 19359, 2467428593, 2477609639, 127456]
+    ]
+  },
+  "kpi09_delais_type": {
+    "colonnes": ["type", "nb_permis", "moyen", "min", "max", "median"],
+    "lignes": [
+      ["new construction wood frame", 10498, 470, 0, 5209, 272],
+      ["new construction", 1636, 425, 0, 5081, 274],
+      ["demolitions", 5536, 297, 0, 5209, 126],
+      ["additions alterations or repairs", 229151, 101, 0, 29608, 42],
+      ["grade or quarry or fill or excavation", 668, 97, 0, 2553, 56],
+      ["sign - erect", 16245, 40, 0, 4403, 16],
+      ["wall or painted sign", 3107, 30, 0, 1036, 9],
+      ["otc alterations permit", 803615, 5, 0, 29225, 0]
+    ]
+  },
+  "kpi10_statuts": {
+    "colonnes": ["statut", "nb_permis", "pct"],
+    "lignes": [
+      ["complete", 614917, 54.49], ["issued", 227436, 20.16], ["expired", 225595, 19.99],
+      ["cancelled", 25942, 2.30], ["filed", 21171, 1.88], ["withdrawn", 7754, 0.69],
+      ["approved", 1691, 0.15], ["reinstated", 1268, 0.11]
+    ]
+  },
+  "kpi11_abandons": {
+    "colonnes": ["type", "nb_expires_ou_annules", "cout_moyen"],
+    "lignes": [
+      ["otc alterations permit", 153656, 17314], ["additions alterations or repairs", 84741, 57102],
+      ["sign - erect", 5112, 5502], ["new construction wood frame", 2458, 487831],
+      ["demolitions", 1102, 48241], ["wall or painted sign", 726, 2075],
+      ["new construction", 497, 6262230], ["grade or quarry or fill or excavation", 286, null]
+    ]
+  },
+  "kpi12_districts": {
+    "colonnes": ["district", "nb_permis", "delai_moyen", "cout_moyen"],
+    "lignes": [
+      ["10", 63726, 61, 112124], ["9", 79768, 38, 49150], ["6", 107500, 34, 328056], ["11", 46804, 33, 20517],
+      ["5", 91341, 32, 55764], ["8", 135030, 32, 27750], ["1", 71522, 31, 32708], ["3", 159612, 31, 92635]
+    ]
+  },
+  "kpi13_changements_usage": {
+    "colonnes": ["avant", "apres", "nb"],
+    "lignes": [
+      ["1 family dwelling", "2 family dwelling", 4052], ["2 family dwelling", "apartments", 1921],
+      ["retail sales", "food/beverage handling", 1703], ["apartments", "2 family dwelling", 1211],
+      ["2 family dwelling", "1 family dwelling", 1194], ["vacant lot", "apartments", 977],
+      ["office", "retail sales", 706], ["retail sales", "office", 631]
+    ]
+  },
+  "kpi15_construction": {
+    "colonnes": ["type", "nb_permis", "cout_moyen", "pct"],
+    "lignes": [
+      ["wood frame (5)", 638900, 25201, 73.08], ["constr type 1", 148369, 142175, 16.97],
+      ["constr type 3", 56099, 68266, 6.42], ["constr type 2", 27031, 87757, 3.09], ["constr type 4", 3905, 49287, 0.45]
+    ]
+  },
+  "kpi16_logements": {
+    "colonnes": ["quartier", "existants", "proposes", "gain", "taux_pct"],
+    "lignes": [
+      ["Financial District/South Beach", 1737370.3, 1758700, 21329.7, 1.23], ["South of Market", 509696, 522320, 12624, 2.48],
+      ["Mission Bay", 261254, 268560, 7306, 2.80], ["Potrero Hill", 72777, 75306, 2529, 3.47],
+      ["North Beach", 299647, 301075, 1428, 0.48], ["Russian Hill", 220928, 222134, 1206, 0.55],
+      ["Nob Hill", 1022898, 1023711, 813, 0.08], ["Lakeshore", 71799, 72011, 212, 0.30]
+    ]
+  },
+  "kpi17_roles": {
+    "colonnes": ["role", "nb_permis", "nb_contacts"],
+    "lignes": [
+      ["contractor", 426519, 433323], ["authorized agent-others", 76925, 78651], ["architect", 67789, 68916],
+      ["engineer", 40362, 42296], ["lessee", 34130, 34266], ["pmt consultant/expediter", 16473, 16587],
+      ["designer", 5966, 6010], ["project contact", 1588, 1594]
+    ]
+  },
+  "kpi18_entreprises": {
+    "colonnes": ["entreprise", "nb_permis", "nb_roles", "cout_moyen"],
+    "lignes": [
+      ["Owner", 49929, 2, 139435], ["Tom Lee Roofing Inc", 3905, 2, 16429], ["Bcci Construction Company", 3837, 3, 269418],
+      ["Skyline Construction", 2950, 5, 233437], ["Hathaway Dinwiddie Co.", 2828, 2, 442975],
+      ["A B C Window Contractors", 2766, 4, 3791], ["Sears Home Improvement Products", 2631, 1, 8054], ["Gci, Inc", 2551, 4, 239052]
+    ]
+  },
+  "kpi19_contacts_par_permis": {
+    "colonnes": ["type", "nb_permis", "nb_contacts", "moyenne", "cout_moyen"],
+    "lignes": [
+      ["new construction", 1715, 2811, 1.64, 27471085], ["grade or quarry or fill or excavation", 607, 777, 1.28, 420481],
+      ["demolitions", 5747, 5407, 0.94, 72106], ["sign - erect", 16794, 15565, 0.93, 4763],
+      ["new construction wood frame", 10356, 9045, 0.87, 1090702], ["otc alterations permit", 737671, 600103, 0.81, 40366],
+      ["wall or painted sign", 3293, 2520, 0.77, 2954], ["additions alterations or repairs", 215700, 124701, 0.58, 176757]
+    ]
+  },
+  "kpi20_sans_contact": {
+    "_note": "Taux corrigé : nb_sans_contact / nombre de lignes de permis (KPI 1). La version d'origine divisait par le nombre de lignes après LEFT JOIN, gonflé par les permis à plusieurs contacts.",
+    "colonnes": ["type", "nb_permis", "nb_sans_contact", "taux_origine_pct", "taux_corrige_pct"],
+    "lignes": [
+      ["additions alterations or repairs", 260924, 188972, 60.24, 72.4], ["new construction wood frame", 12602, 8539, 48.56, 67.8],
+      ["wall or painted sign", 3735, 2262, 47.30, 60.6], ["demolitions", 6821, 4039, 42.76, 59.2],
+      ["new construction", 2216, 1195, 29.83, 53.9], ["sign - erect", 18214, 9397, 37.65, 51.6],
+      ["grade or quarry or fill or excavation", 766, 378, 32.73, 49.3], ["otc alterations permit", 823127, 368100, 38.02, 44.7]
+    ]
+  }
+}

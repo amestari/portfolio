@@ -1,0 +1,7 @@
+# Portfolio : Ayoub Mestari
+
+Élève ingénieur à l'ECAM-EPMI (Convergence Énergie & Data), en alternance dans les travaux spéciaux du BTP. Projets data et BI menés en cours, refaits proprement : code commenté, résultats vérifiés, tableaux de bord.
+
+| Projet | Sujet | Outils |
+|---|---|---|
+| [Permis de construire de San Francisco](sf-permis-construire/) | Analyse de 1,1 M de permis : volume, coûts, délais, acteurs du BTP | PostgreSQL, SQL, HTML/JavaScript |

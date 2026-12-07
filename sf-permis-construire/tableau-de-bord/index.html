@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permis de construire de San Francisco : tableau de bord</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff;
+  --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --other: #b4b4b4; --hover: rgba(37,125,224,0.08);
+  --good: #0aac23; --serious: #f18a59; --critical: #dc3c3d;
+  --accent: #003B72;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --other: #5a5a5a;
+    --hover: rgba(51,140,237,0.14); --accent: #84b9f3;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --other: #5a5a5a;
+  --hover: rgba(51,140,237,0.14); --accent: #84b9f3;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.viz-root {
+  background: var(--page); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.page { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+header h1 { font-size: 26px; margin: 0 0 4px; font-weight: 650; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--ink-2); max-width: 760px; }
+.sources { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 24px 0; }
+.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; }
+.tile .label { font-size: 13px; color: var(--ink-2); }
+.tile .value { font-size: 28px; font-weight: 600; margin: 2px 0; }
+.tile .note { font-size: 12.5px; color: var(--ink-2); }
+.tile.hero .value { font-size: 48px; line-height: 1.1; color: var(--accent); }
+.tile.hero { grid-column: span 2; }
+
+nav.onglets { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--grid); margin: 8px 0 20px; }
+nav.onglets button {
+  font: inherit; background: none; border: 0; padding: 10px 14px; color: var(--ink-2);
+  border-bottom: 2px solid transparent; cursor: pointer; margin-bottom: -1px;
+}
+nav.onglets button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+nav.onglets button:hover { color: var(--ink); }
+
+.partie { display: none; }
+.partie.active { display: block; }
+.constat { background: var(--surface); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; }
+.grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 16px; }
+@media (max-width: 560px) { .grille { grid-template-columns: 1fr; } .tile.hero { grid-column: span 1; } }
+
+figure.carte { margin: 0; background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px; position: relative; }
+figure.carte.large { grid-column: 1 / -1; }
+.carte .entete { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.carte h3 { margin: 0; font-size: 15.5px; font-weight: 600; }
+.carte .sous-titre { margin: 2px 0 10px; font-size: 13px; color: var(--ink-2); }
+.carte .basculer { font: inherit; font-size: 12.5px; color: var(--ink-2); background: none; border: 1px solid var(--grid); border-radius: 6px; padding: 3px 8px; cursor: pointer; white-space: nowrap; }
+.carte .basculer:hover { color: var(--ink); }
+.carte figcaption { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
+.legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.legende i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.legende i.ligne { height: 2px; width: 14px; border-radius: 1px; }
+
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 12px; }
+svg text.val { fill: var(--ink); font-variant-numeric: tabular-nums; }
+svg text.dedans { fill: #fff; font-weight: 600; }
+svg text.dedans.sombre { fill: #0b0b0b; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .base { stroke: var(--axis); stroke-width: 1; }
+svg .cible { fill: transparent; cursor: default; }
+svg .cible:hover, svg .cible:focus { fill: var(--hover); outline: none; }
+
+table.vue { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.vue th { text-align: left; color: var(--ink-2); font-weight: 500; border-bottom: 1px solid var(--axis); padding: 6px 8px; }
+table.vue td { border-bottom: 1px solid var(--grid); padding: 6px 8px; }
+table.vue td.n, table.vue th.n { text-align: right; white-space: nowrap; }
+
+#infobulle {
+  position: fixed; pointer-events: none; z-index: 10; display: none;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--ring);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12); border-radius: 8px; padding: 8px 10px; font-size: 13px; max-width: 280px;
+}
+#infobulle .v { font-weight: 650; font-size: 14px; }
+#infobulle .l { color: var(--ink-2); }
+#infobulle .rang { display: flex; align-items: center; gap: 6px; }
+#infobulle .rang i { width: 12px; height: 2px; display: inline-block; }
+
+footer { margin-top: 40px; font-size: 13px; color: var(--ink-2); }
+footer h2 { font-size: 15px; color: var(--ink); margin: 24px 0 6px; }
+footer ul { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body class="viz-root">
+<div class="page">
+  <header>
+    <h1>Permis de construire de San Francisco</h1>
+    <p>Analyse SQL (PostgreSQL) de 1,13 million de lignes de permis et 682 000 contacts, 2013-2019 : volume, coûts, délais, usages et acteurs du BTP.</p>
+    <p class="sources">Données : DataSF, jeux « Building Permits » et « Building Permits Contacts ». Chiffres : résultats des requêtes de <code>sql/02_kpi.sql</code>.</p>
+  </header>
+
+  <section class="tiles" aria-label="Chiffres clés">
+    <div class="tile hero"><div class="label">Délai moyen pour une construction neuve</div><div class="value">470 jours</div><div class="note">médiane 272 jours, contre 5 jours pour une modification au guichet</div></div>
+    <div class="tile"><div class="label">Lignes de permis</div><div class="value">1,13 M</div><div class="note">dont 73 % de petites modifications</div></div>
+    <div class="tile"><div class="label">Permis achevés</div><div class="value">54,5 %</div><div class="note">20 % ont expiré</div></div>
+    <div class="tile"><div class="label">Neuf : coût révisé en hausse</div><div class="value">67 %</div><div class="note">des permis neufs révisés</div></div>
+    <div class="tile"><div class="label">Permis sans aucun contact</div><div class="value">51,7 %</div><div class="note">qualité des données</div></div>
+  </section>
+
+  <nav class="onglets" role="tablist" aria-label="Parties de l'analyse"></nav>
+  <main id="parties"></main>
+
+  <footer>
+    <h2>Limites</h2>
+    <ul>
+      <li><code>permit_number</code> n'est pas unique : un permis couvrant plusieurs adresses compte plusieurs lignes.</li>
+      <li>Coûts déclarés par le demandeur : beaucoup d'estimations à 0 ou 1 $, et quelques valeurs extrêmes. Les médianes sont plus fiables que les moyennes.</li>
+      <li>Délais calculés seulement quand la date de délivrance suit la date de dépôt.</li>
+      <li>Seules les premières lignes de chaque résultat sont reprises ici ; les requêtes complètes sont dans le dossier <code>sql/</code>.</li>
+    </ul>
+  </footer>
+</div>
+<div id="infobulle" role="tooltip"></div>
+
+<script>
+const D = {"_source": "Résultats des requêtes exécutées sous PostgreSQL / pgAdmin sur le jeu complet (building_permits : 1 128 405 lignes ; building_contacts : 682 132 lignes). Seules les lignes visibles à l'écran ont été conservées (en général les 8 premières).", "kpi01_types": {"colonnes": ["type", "nb_permis", "pct"], "lignes": [["otc alterations permit", 823127, 72.95], ["additions alterations or repairs", 260924, 23.12], ["sign - erect", 18214, 1.61], ["new construction wood frame", 12602, 1.12], ["demolitions", 6821, 0.6], ["wall or painted sign", 3735, 0.33], ["new construction", 2216, 0.2], ["grade or quarry or fill or excavation", 766, 0.07]]}, "kpi02_annees": {"colonnes": ["annee", "nb_permis", "variation"], "lignes": [[2013, 35230, null], [2014, 36645, 1415], [2015, 40242, 3597], [2016, 39690, -552], [2017, 41480, 1790], [2018, 43100, 1620], [2019, 41948, -1152]]}, "kpi03_quartiers": {"colonnes": ["quartier", "nb_permis", "cout_moyen"], "lignes": [["Financial District/South Beach", 122281, 218714], ["Sunset/Parkside", 70790, 18126], ["Mission", 69480, 93421], ["West of Twin Peaks", 58788, 22197], ["Marina", 48664, 32757], ["Outer Richmond", 45553, 24182], ["Pacific Heights", 45361, 44945], ["Castro/Upper Market", 45348, 33932]]}, "kpi04_mois": {"colonnes": ["mois", "nb_total", "moyenne_par_an"], "lignes": [["Janvier", 19978, 2854], ["Février", 20536, 2933], ["Mars", 23562, 3366], ["Avril", 23346, 3335], ["Mai", 24402, 3486], ["Juin", 24611, 3515], ["Juillet", 23774, 3396], ["Août", 25534, 3647], ["Septembre", 25382, 3626], ["Octobre", 25519, 3645], ["Novembre", 21520, 3074], ["Décembre", 20171, 2881]]}, "kpi05_couts_type": {"colonnes": ["type", "nb_permis", "moyen", "min", "max", "median"], "lignes": [["new construction", 2169, 18172241, 1, 537958646, 4600000], ["new construction wood frame", 12496, 698430, 1, 140000000, 250000], ["grade or quarry or fill or excavation", 732, 287983, 1, 10305256, 40000], ["additions alterations or repairs", 260489, 108162, 1, 340000000, 14000], ["demolitions", 1326, 62252, 1, 5500000, 15000], ["otc alterations permit", 694202, 27425, 0, 921307000, 5500], ["sign - erect", 16124, 4474, 1, 2100000, 2000], ["wall or painted sign", 1485, 2311, 1, 300000, 800]]}, "kpi06_revisions": {"colonnes": ["type", "nb_avec_revision", "ecart_moyen", "nb_depassements", "nb_economies"], "lignes": [["new construction", 1002, 7941569, 669, 37], ["new construction wood frame", 5988, 247119, 4427, 339], ["grade or quarry or fill or excavation", 384, 223890, 127, 8], ["additions alterations or repairs", 90551, 39146, 37923, 2254], ["demolitions", 1077, 35524, 246, 21], ["otc alterations permit", 483603, 3149, 60866, 4939], ["sign - erect", 6320, 174, 320, 79], ["wall or painted sign", 1044, -250, 19, 13]]}, "kpi07_plus_chers": {"colonnes": ["permis", "type", "quartier", "adresse", "estime", "revise", "statut"], "lignes": [["9821502", "otc alterations permit", "South of Market", "875 Stevenson", 921307000, null, "expired"], ["201606149949", "new construction", "Mission Bay", "300 16th", 537958646, 780500000, "issued"], ["201510301303", "new construction", "Financial District/South Beach", "50 01st", 520000000, 520000000, "issued"], ["201903215849", "new construction", "Financial District/South Beach", "546 Howard", 449467000, null, "filed"], ["201606200387", "new construction", "Mission", "49 South Van Ness / 1500 Mission", 400000000, 400000000, "issued"], ["201406239136", "additions alterations or repairs", "South of Market", "747 Howard", 340000000, 266061486, "issued"], ["201303132080", "new construction", "Financial District/South Beach", "101 01st", 272000000, 336200000, "issued"], ["201510301302", "new construction", "Financial District/South Beach", "526 Mission", 270000000, 270000000, "issued"], ["8110630", "otc alterations permit", "Outer Mission", "21 Shawnee", 263000900, null, "complete"]]}, "kpi08_couts_quartier": {"colonnes": ["quartier", "nb_permis", "total_estime", "total_revise", "cout_moyen"], "lignes": [["Financial District/South Beach", 115393, 25238115111, 20795277746, 218714], ["South of Market", 30232, 10727686642, 7670469365, 354845], ["Mission Bay", 8049, 6005227062, 6655137547, 746084], ["Bayview Hunters Point", 28478, 5532762787, 4389687667, 194282], ["Mission", 57531, 5374590225, 4802151699, 93421], ["Tenderloin", 20300, 5236752511, 3933168264, 257968], ["Chinatown", 20660, 2488972539, 1521821046, 120473], ["Potrero Hill", 19359, 2467428593, 2477609639, 127456]]}, "kpi09_delais_type": {"colonnes": ["type", "nb_permis", "moyen", "min", "max", "median"], "lignes": [["new construction wood frame", 10498, 470, 0, 5209, 272], ["new construction", 1636, 425, 0, 5081, 274], ["demolitions", 5536, 297, 0, 5209, 126], ["additions alterations or repairs", 229151, 101, 0, 29608, 42], ["grade or quarry or fill or excavation", 668, 97, 0, 2553, 56], ["sign - erect", 16245, 40, 0, 4403, 16], ["wall or painted sign", 3107, 30, 0, 1036, 9], ["otc alterations permit", 803615, 5, 0, 29225, 0]]}, "kpi10_statuts": {"colonnes": ["statut", "nb_permis", "pct"], "lignes": [["complete", 614917, 54.49], ["issued", 227436, 20.16], ["expired", 225595, 19.99], ["cancelled", 25942, 2.3], ["filed", 21171, 1.88], ["withdrawn", 7754, 0.69], ["approved", 1691, 0.15], ["reinstated", 1268, 0.11]]}, "kpi11_abandons": {"colonnes": ["type", "nb_expires_ou_annules", "cout_moyen"], "lignes": [["otc alterations permit", 153656, 17314], ["additions alterations or repairs", 84741, 57102], ["sign - erect", 5112, 5502], ["new construction wood frame", 2458, 487831], ["demolitions", 1102, 48241], ["wall or painted sign", 726, 2075], ["new construction", 497, 6262230], ["grade or quarry or fill or excavation", 286, null]]}, "kpi12_districts": {"colonnes": ["district", "nb_permis", "delai_moyen", "cout_moyen"], "lignes": [["10", 63726, 61, 112124], ["9", 79768, 38, 49150], ["6", 107500, 34, 328056], ["11", 46804, 33, 20517], ["5", 91341, 32, 55764], ["8", 135030, 32, 27750], ["1", 71522, 31, 32708], ["3", 159612, 31, 92635]]}, "kpi13_changements_usage": {"colonnes": ["avant", "apres", "nb"], "lignes": [["1 family dwelling", "2 family dwelling", 4052], ["2 family dwelling", "apartments", 1921], ["retail sales", "food/beverage handling", 1703], ["apartments", "2 family dwelling", 1211], ["2 family dwelling", "1 family dwelling", 1194], ["vacant lot", "apartments", 977], ["office", "retail sales", 706], ["retail sales", "office", 631]]}, "kpi15_construction": {"colonnes": ["type", "nb_permis", "cout_moyen", "pct"], "lignes": [["wood frame (5)", 638900, 25201, 73.08], ["constr type 1", 148369, 142175, 16.97], ["constr type 3", 56099, 68266, 6.42], ["constr type 2", 27031, 87757, 3.09], ["constr type 4", 3905, 49287, 0.45]]}, "kpi16_logements": {"colonnes": ["quartier", "existants", "proposes", "gain", "taux_pct"], "lignes": [["Financial District/South Beach", 1737370.3, 1758700, 21329.7, 1.23], ["South of Market", 509696, 522320, 12624, 2.48], ["Mission Bay", 261254, 268560, 7306, 2.8], ["Potrero Hill", 72777, 75306, 2529, 3.47], ["North Beach", 299647, 301075, 1428, 0.48], ["Russian Hill", 220928, 222134, 1206, 0.55], ["Nob Hill", 1022898, 1023711, 813, 0.08], ["Lakeshore", 71799, 72011, 212, 0.3]]}, "kpi17_roles": {"colonnes": ["role", "nb_permis", "nb_contacts"], "lignes": [["contractor", 426519, 433323], ["authorized agent-others", 76925, 78651], ["architect", 67789, 68916], ["engineer", 40362, 42296], ["lessee", 34130, 34266], ["pmt consultant/expediter", 16473, 16587], ["designer", 5966, 6010], ["project contact", 1588, 1594]]}, "kpi18_entreprises": {"colonnes": ["entreprise", "nb_permis", "nb_roles", "cout_moyen"], "lignes": [["Owner", 49929, 2, 139435], ["Tom Lee Roofing Inc", 3905, 2, 16429], ["Bcci Construction Company", 3837, 3, 269418], ["Skyline Construction", 2950, 5, 233437], ["Hathaway Dinwiddie Co.", 2828, 2, 442975], ["A B C Window Contractors", 2766, 4, 3791], ["Sears Home Improvement Products", 2631, 1, 8054], ["Gci, Inc", 2551, 4, 239052]]}, "kpi19_contacts_par_permis": {"colonnes": ["type", "nb_permis", "nb_contacts", "moyenne", "cout_moyen"], "lignes": [["new construction", 1715, 2811, 1.64, 27471085], ["grade or quarry or fill or excavation", 607, 777, 1.28, 420481], ["demolitions", 5747, 5407, 0.94, 72106], ["sign - erect", 16794, 15565, 0.93, 4763], ["new construction wood frame", 10356, 9045, 0.87, 1090702], ["otc alterations permit", 737671, 600103, 0.81, 40366], ["wall or painted sign", 3293, 2520, 0.77, 2954], ["additions alterations or repairs", 215700, 124701, 0.58, 176757]]}, "kpi20_sans_contact": {"_note": "Taux corrigé : nb_sans_contact / nombre de lignes de permis (KPI 1). La version d'origine divisait par le nombre de lignes après LEFT JOIN, gonflé par les permis à plusieurs contacts.", "colonnes": ["type", "nb_permis", "nb_sans_contact", "taux_origine_pct", "taux_corrige_pct"], "lignes": [["additions alterations or repairs", 260924, 188972, 60.24, 72.4], ["new construction wood frame", 12602, 8539, 48.56, 67.8], ["wall or painted sign", 3735, 2262, 47.3, 60.6], ["demolitions", 6821, 4039, 42.76, 59.2], ["new construction", 2216, 1195, 29.83, 53.9], ["sign - erect", 18214, 9397, 37.65, 51.6], ["grade or quarry or fill or excavation", 766, 378, 32.73, 49.3], ["otc alterations permit", 823127, 368100, 38.02, 44.7]]}};
+
+// ---------- formats ----------
+const nf = new Intl.NumberFormat('fr-FR');
+const nf1 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+function compact(v, unite = '') {
+  const a = Math.abs(v);
+  let s;
+  if (a >= 1e9) s = nf1.format(v / 1e9) + ' Md';
+  else if (a >= 1e6) s = nf1.format(v / 1e6) + ' M';
+  else if (a >= 1e4) s = nf1.format(v / 1e3) + ' k';
+  else s = nf.format(v);
+  return unite ? s + ' ' + unite : s;
+}
+const pct = v => nf1.format(v) + ' %';
+const dollars = v => compact(v, '$');
+const jours = v => nf.format(v) + ' j';
+
+// Noms des types de travaux en français
+const TYPES = {
+  'otc alterations permit': 'Modification au guichet',
+  'additions alterations or repairs': 'Extension, modification, réparation',
+  'sign - erect': 'Pose d\'enseigne',
+  'new construction wood frame': 'Neuf, ossature bois',
+  'demolitions': 'Démolition',
+  'wall or painted sign': 'Enseigne murale ou peinte',
+  'new construction': 'Neuf, autre structure',
+  'grade or quarry or fill or excavation': 'Terrassement, remblai',
+};
+const t = s => TYPES[s] || s;
+const STATUTS = { complete: 'Achevé', issued: 'Délivré', expired: 'Expiré', cancelled: 'Annulé', filed: 'Déposé', withdrawn: 'Retiré', approved: 'Approuvé', reinstated: 'Rétabli' };
+
+// ---------- infobulle ----------
+const bulle = document.getElementById('infobulle');
+function montrer(ev, lignes) {
+  bulle.replaceChildren();
+  for (const [valeur, libelle, couleur] of lignes) {
+    const r = document.createElement('div'); r.className = 'rang';
+    if (couleur) { const i = document.createElement('i'); i.style.background = couleur; r.append(i); }
+    const v = document.createElement('span'); v.className = 'v'; v.textContent = valeur;
+    const l = document.createElement('span'); l.className = 'l'; l.textContent = libelle;
+    r.append(v, l); bulle.append(r);
+  }
+  bulle.style.display = 'block';
+  placer(ev);
+}
+function placer(ev) {
+  let x, y;
+  if (ev.clientX !== undefined && ev.type !== 'focus') { x = ev.clientX; y = ev.clientY; }
+  else { const b = ev.target.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top; }
+  const w = bulle.offsetWidth, h = bulle.offsetHeight;
+  bulle.style.left = Math.min(window.innerWidth - w - 8, x + 12) + 'px';
+  bulle.style.top = Math.max(8, y - h - 10) + 'px';
+}
+function cacher() { bulle.style.display = 'none'; }
+function interactif(el, lignes) {
+  el.setAttribute('tabindex', '0');
+  el.addEventListener('pointerenter', e => montrer(e, lignes));
+  el.addEventListener('pointermove', placer);
+  el.addEventListener('pointerleave', cacher);
+  el.addEventListener('focus', e => montrer(e, lignes));
+  el.addEventListener('blur', cacher);
+  el.setAttribute('aria-label', lignes.map(l => l[1] + ' : ' + l[0]).join(', '));
+}
+
+// ---------- SVG ----------
+const NS = 'http://www.w3.org/2000/svg';
+function S(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.append(e);
+  return e;
+}
+function texte(parent, x, y, s, attrs = {}) { const e = S('text', { x, y, ...attrs }, parent); e.textContent = s; return e; }
+// Barre arrondie au bout (4px), carrée à la base
+function barreH(x, y, w, h) {
+  const r = Math.min(4, w / 2, h / 2);
+  if (w <= 0) return '';
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function barreV(x, y, w, h) { // y = haut de la barre, base en y+h
+  const r = Math.min(4, w / 2, h / 2);
+  if (h <= 0) return '';
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function graduations(max, n = 4) {
+  const brut = max / n, p = Math.pow(10, Math.floor(Math.log10(brut)));
+  const pas = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= brut);
+  const res = []; for (let v = 0; v <= max + 1e-9; v += pas) res.push(v);
+  if (res[res.length - 1] < max) res.push(res[res.length - 1] + pas);
+  return res;
+}
+
+// Barres horizontales, une ou plusieurs séries
+function barresH(conteneur, { lignes, series, format, libelleLarg = 210, largeur = 560, log = false }) {
+  const bande = series.length > 1 ? 34 : 28, ep = series.length > 1 ? 12 : 16, haut = 18;
+  const h = haut + lignes.length * bande + 4;
+  const svg = S('svg', { viewBox: `0 0 ${largeur} ${h}`, role: 'img' }, conteneur);
+  const x0 = libelleLarg, x1 = largeur - 70;
+  const max = Math.max(...lignes.flatMap(l => series.map(s => l.v[s.cle] ?? 0)));
+  let echelle, ticks;
+  if (log) {
+    const lmin = 2, lmax = Math.ceil(Math.log10(max));
+    echelle = v => v > 0 ? x0 + (Math.log10(Math.max(v, 100)) - lmin) / (lmax - lmin) * (x1 - x0) : x0;
+    ticks = []; for (let k = lmin; k <= lmax; k++) ticks.push(Math.pow(10, k));
+  } else {
+    ticks = graduations(max);
+    const tmax = ticks[ticks.length - 1];
+    echelle = v => x0 + v / tmax * (x1 - x0);
+  }
+  for (const tk of ticks) {
+    const x = echelle(tk);
+    S('line', { x1: x, x2: x, y1: haut - 4, y2: h - 4, class: tk === ticks[0] ? 'base' : 'grid' }, svg);
+    texte(svg, x, 11, format(tk), { 'text-anchor': 'middle', 'font-size': 11 });
+  }
+  lignes.forEach((l, i) => {
+    const y = haut + i * bande;
+    const cible = S('rect', { x: 0, y, width: largeur, height: bande, class: 'cible', rx: 4 }, svg);
+    texte(svg, x0 - 10, y + bande / 2 + 4, l.nom, { 'text-anchor': 'end', fill: 'var(--ink)' });
+    series.forEach((s, j) => {
+      const v = l.v[s.cle];
+      const yb = y + (bande - ep * series.length - 2 * (series.length - 1)) / 2 + j * (ep + 2);
+      const w = echelle(v) - x0;
+      S('path', { d: barreH(x0, yb, Math.max(w, 1), ep), fill: l.couleur || s.couleur, 'pointer-events': 'none' }, svg);
+      if (series.length === 1 || s.etiquette)
+        texte(svg, x0 + w + 6, yb + ep / 2 + 4, format(v), { class: 'val', 'pointer-events': 'none' });
+    });
+    interactif(cible, series.map(s => [s.formatBulle ? s.formatBulle(l.v[s.cle]) : format(l.v[s.cle]), (series.length > 1 ? s.nom + ' · ' : '') + l.nom, s.couleur]).concat(l.extra || []));
+  });
+}
+
+// Colonnes verticales, une série
+function colonnes(conteneur, { lignes, format, largeur = 560, hauteur = 220, mettreEnAvant = [] }) {
+  const g = 44, b = 26, h = hauteur;
+  const svg = S('svg', { viewBox: `0 0 ${largeur} ${h}`, role: 'img' }, conteneur);
+  const max = Math.max(...lignes.map(l => l.v));
+  const ticks = graduations(max), tmax = ticks[ticks.length - 1];
+  const y = v => h - b - v / tmax * (h - b - 10);
+  for (const tk of ticks) {
+    S('line', { x1: g, x2: largeur, y1: y(tk), y2: y(tk), class: tk === 0 ? 'base' : 'grid' }, svg);
+    texte(svg, g - 6, y(tk) + 4, format(tk), { 'text-anchor': 'end', 'font-size': 11 });
+  }
+  const pas = (largeur - g) / lignes.length, ep = Math.min(24, pas - 8);
+  lignes.forEach((l, i) => {
+    const x = g + i * pas + (pas - ep) / 2;
+    const cible = S('rect', { x: g + i * pas, y: 0, width: pas, height: h - b + 2, class: 'cible', rx: 4 }, svg);
+    S('path', { d: barreV(x, y(l.v), ep, h - b - y(l.v)), fill: mettreEnAvant.includes(i) ? 'var(--s1)' : 'var(--other)', 'pointer-events': 'none' }, svg);
+    texte(svg, x + ep / 2, h - 8, l.court || l.nom, { 'text-anchor': 'middle', 'font-size': 11 });
+    if (mettreEnAvant.includes(i)) texte(svg, x + ep / 2, y(l.v) - 6, format(l.v), { 'text-anchor': 'middle', class: 'val', 'font-size': 11 });
+    interactif(cible, [[format(l.v), l.nom]].concat(l.extra || []));
+  });
+}
+
+// Courbe, une série
+function courbe(conteneur, { points, format, largeur = 560, hauteur = 220, ymin = 0 }) {
+  const g = 52, b = 26, d = 20, h = hauteur;
+  const svg = S('svg', { viewBox: `0 0 ${largeur} ${h}`, role: 'img' }, conteneur);
+  const max = Math.max(...points.map(p => p.v));
+  const ticks = graduations(max - ymin).map(v => v + ymin), tmax = ticks[ticks.length - 1];
+  const y = v => h - b - (v - ymin) / (tmax - ymin) * (h - b - 12);
+  const x = i => g + 10 + i * (largeur - g - d - 20) / (points.length - 1);
+  for (const tk of ticks) {
+    S('line', { x1: g, x2: largeur - d + 10, y1: y(tk), y2: y(tk), class: tk === ticks[0] ? 'base' : 'grid' }, svg);
+    texte(svg, g - 6, y(tk) + 4, format(tk), { 'text-anchor': 'end', 'font-size': 11 });
+  }
+  points.forEach((p, i) => texte(svg, x(i), h - 8, p.nom, { 'text-anchor': 'middle', 'font-size': 11 }));
+  S('path', { d: points.map((p, i) => (i ? 'L' : 'M') + x(i) + ',' + y(p.v)).join(''), fill: 'none', stroke: 'var(--s1)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+  const repere = S('line', { y1: 8, y2: h - b, class: 'grid', visibility: 'hidden' }, svg);
+  const pointActif = S('circle', { r: 5, fill: 'var(--s1)', stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden' }, svg);
+  // Point du maximum, étiqueté
+  const imax = points.findIndex(p => p.v === max);
+  S('circle', { cx: x(imax), cy: y(max), r: 4.5, fill: 'var(--s1)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
+  texte(svg, x(imax), y(max) - 10, format(max), { 'text-anchor': 'middle', class: 'val', 'font-size': 11 });
+  points.forEach((p, i) => {
+    const l = (largeur - g - d - 20) / (points.length - 1);
+    const cible = S('rect', { x: x(i) - l / 2, y: 0, width: l, height: h - b, class: 'cible' }, svg);
+    const lignes = [[format(p.v), p.nom, 'var(--s1)']].concat(p.extra || []);
+    interactif(cible, lignes);
+    cible.addEventListener('pointerenter', () => {
+      repere.setAttribute('x1', x(i)); repere.setAttribute('x2', x(i)); repere.setAttribute('visibility', 'visible');
+      pointActif.setAttribute('cx', x(i)); pointActif.setAttribute('cy', y(p.v)); pointActif.setAttribute('visibility', 'visible');
+    });
+    cible.addEventListener('pointerleave', () => { repere.setAttribute('visibility', 'hidden'); pointActif.setAttribute('visibility', 'hidden'); });
+  });
+}
+
+// Barre segmentée haute : un tout découpé en parts
+function segmentee(conteneur, { parts, format }) {
+  const largeur = 1100, h = 28, total = parts.reduce((a, p) => a + p.v, 0);
+  const svg = S('svg', { viewBox: `0 0 ${largeur} ${h}`, role: 'img' }, conteneur);
+  let x = 0;
+  const gap = 2, utile = largeur - gap * (parts.length - 1);
+  parts.forEach(p => {
+    const w = p.v / total * utile;
+    const r = S('rect', { x, y: 0, width: Math.max(w, 0.5), height: h, rx: 4, fill: p.couleur }, svg);
+    const etiquette = pct(p.v / total * 100);
+    if (w > etiquette.length * 7 + 12) texte(svg, x + 8, h / 2 + 4, etiquette, { class: 'dedans' + (p.sombre ? ' sombre' : ''), 'pointer-events': 'none' });
+    interactif(r, [[format(p.v) + ' · ' + etiquette, p.nom, p.couleur]]);
+    x += w + gap;
+  });
+  const leg = document.createElement('div'); leg.className = 'legende'; leg.style.marginTop = '10px';
+  parts.forEach(p => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = p.couleur; s.append(i, document.createTextNode(p.nom)); leg.append(s); });
+  conteneur.append(leg);
+}
+
+function legende(conteneur, series) {
+  const leg = document.createElement('div'); leg.className = 'legende';
+  series.forEach(s => { const e = document.createElement('span'); const i = document.createElement('i'); i.style.background = s.couleur; e.append(i, document.createTextNode(s.nom)); leg.append(e); });
+  conteneur.append(leg);
+}
+
+function tableau(colonnes, lignes) {
+  const tb = document.createElement('table'); tb.className = 'vue';
+  const tr = tb.createTHead().insertRow();
+  colonnes.forEach(c => { const th = document.createElement('th'); th.textContent = c.nom; if (c.n) th.className = 'n'; tr.append(th); });
+  const corps = tb.createTBody();
+  lignes.forEach(l => { const r = corps.insertRow(); l.forEach((v, j) => { const td = r.insertCell(); td.textContent = v; if (colonnes[j].n) td.className = 'n'; }); });
+  return tb;
+}
+
+// Carte : titre, graphique et sa vue tableau
+function carte(parent, { titre, sousTitre, note, large, dessiner, table, tableSeule }) {
+  const f = document.createElement('figure'); f.className = 'carte' + (large ? ' large' : '');
+  const ent = document.createElement('div'); ent.className = 'entete';
+  const h = document.createElement('h3'); h.textContent = titre; ent.append(h);
+  const zone = document.createElement('div');
+  const vue = document.createElement('div'); vue.hidden = !tableSeule;
+  if (!tableSeule) {
+    const b = document.createElement('button'); b.className = 'basculer'; b.textContent = 'Tableau';
+    b.addEventListener('click', () => { const t2 = vue.hidden; vue.hidden = !t2; zone.hidden = t2; b.textContent = t2 ? 'Graphique' : 'Tableau'; });
+    ent.append(b);
+  }
+  f.append(ent);
+  if (sousTitre) { const p = document.createElement('p'); p.className = 'sous-titre'; p.textContent = sousTitre; f.append(p); }
+  f.append(zone, vue);
+  if (dessiner && !tableSeule) dessiner(zone);
+  vue.append(table());
+  if (note) { const c = document.createElement('figcaption'); c.textContent = note; f.append(c); }
+  parent.append(f);
+}
+
+// ---------- parties ----------
+const PARTIES = [
+  { id: 'volume', nom: 'Volume', constat: 'Les petites modifications au guichet font 73 % des permis ; le neuf pèse à peine 1,3 %. Les dépôts montent de 22 % entre 2013 et le pic de 2018, et la fin d\'été est la période la plus chargée.' },
+  { id: 'couts', nom: 'Coûts', constat: 'Le Financial District concentre 25 milliards de dollars de travaux estimés, plus du double du quartier suivant. Sur le neuf, deux permis révisés sur trois voient leur coût augmenter.' },
+  { id: 'delais', nom: 'Délais et statuts', constat: 'Un permis neuf met en moyenne 470 jours à être délivré, contre 5 jours au guichet. Un permis sur cinq expire sans être réalisé, et le district 10 attend deux fois plus que le district 3.' },
+  { id: 'usages', nom: 'Usages', constat: 'La transformation la plus fréquente est la maison individuelle qui devient un deux-logements : la ville se densifie par petites touches plutôt que par grands programmes.' },
+  { id: 'acteurs', nom: 'Acteurs', constat: 'Les entrepreneurs sont présents sur 427 000 permis, loin devant les architectes. Mais plus d\'un permis sur deux n\'a aucun contact renseigné, ce qui limite toute analyse des acteurs.' },
+];
+const nav = document.querySelector('nav.onglets'), main = document.getElementById('parties');
+const blocs = {};
+PARTIES.forEach((p, i) => {
+  const b = document.createElement('button'); b.textContent = p.nom; b.setAttribute('role', 'tab'); b.id = 'onglet-' + p.id;
+  b.setAttribute('aria-selected', i === 0); b.setAttribute('aria-controls', 'partie-' + p.id);
+  b.addEventListener('click', () => {
+    nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+    main.querySelectorAll('.partie').forEach(s => s.classList.toggle('active', s.id === 'partie-' + p.id));
+    history.replaceState(null, '', '#' + p.id);
+  });
+  nav.append(b);
+  const s = document.createElement('section'); s.className = 'partie' + (i === 0 ? ' active' : ''); s.id = 'partie-' + p.id;
+  s.setAttribute('role', 'tabpanel'); s.setAttribute('aria-labelledby', b.id);
+  const c = document.createElement('div'); c.className = 'constat'; c.textContent = p.constat; s.append(c);
+  const g = document.createElement('div'); g.className = 'grille'; s.append(g);
+  main.append(s); blocs[p.id] = g;
+});
+
+const L = cle => D[cle].lignes;
+
+// ===== Volume =====
+carte(blocs.volume, {
+  titre: 'Permis par type de travaux', sousTitre: 'Nombre de lignes de permis, toutes années',
+  dessiner: z => barresH(z, { lignes: L('kpi01_types').map(r => ({ nom: t(r[0]), v: { n: r[1] }, extra: [[pct(r[2]), 'du total']] })), series: [{ cle: 'n', couleur: 'var(--s1)', nom: 'Permis' }], format: compact }),
+  table: () => tableau([{ nom: 'Type' }, { nom: 'Permis', n: 1 }, { nom: 'Part', n: 1 }], L('kpi01_types').map(r => [t(r[0]), nf.format(r[1]), pct(r[2])])),
+});
+carte(blocs.volume, {
+  titre: 'Permis déposés par année', sousTitre: '2013-2019',
+  dessiner: z => courbe(z, { points: L('kpi02_annees').map(r => ({ nom: String(r[0]), v: r[1], extra: r[2] === null ? [] : [[(r[2] > 0 ? '+' : '') + nf.format(r[2]), 'sur un an']] })), format: compact, ymin: 30000 }),
+  table: () => tableau([{ nom: 'Année' }, { nom: 'Permis', n: 1 }, { nom: 'Variation', n: 1 }], L('kpi02_annees').map(r => [r[0], nf.format(r[1]), r[2] === null ? '' : (r[2] > 0 ? '+' : '') + nf.format(r[2])])),
+  note: 'Axe vertical à partir de 30 000 pour lire les variations.',
+});
+carte(blocs.volume, {
+  titre: 'Saisonnalité des dépôts', sousTitre: 'Moyenne de permis déposés par mois et par an ; d\'août à octobre en bleu',
+  dessiner: z => colonnes(z, { lignes: L('kpi04_mois').map(r => ({ nom: r[0], court: ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][L('kpi04_mois').indexOf(r)], v: r[2], extra: [[nf.format(r[1]), 'au total']] })), format: compact, mettreEnAvant: [7, 8, 9] }),
+  table: () => tableau([{ nom: 'Mois' }, { nom: 'Moyenne par an', n: 1 }, { nom: 'Total', n: 1 }], L('kpi04_mois').map(r => [r[0], nf.format(r[2]), nf.format(r[1])])),
+});
+carte(blocs.volume, {
+  titre: 'Quartiers les plus actifs', sousTitre: 'Nombre de permis, 8 premiers quartiers',
+  dessiner: z => barresH(z, { lignes: L('kpi03_quartiers').map(r => ({ nom: r[0], v: { n: r[1] }, extra: [[dollars(r[2]), 'coût moyen estimé']] })), series: [{ cle: 'n', couleur: 'var(--s1)', nom: 'Permis' }], format: compact }),
+  table: () => tableau([{ nom: 'Quartier' }, { nom: 'Permis', n: 1 }, { nom: 'Coût moyen', n: 1 }], L('kpi03_quartiers').map(r => [r[0], nf.format(r[1]), dollars(r[2])])),
+});
+
+// ===== Coûts =====
+carte(blocs.couts, {
+  titre: 'Coût médian d\'un permis, par type', sousTitre: 'Coût estimé, en dollars, échelle logarithmique',
+  dessiner: z => barresH(z, { lignes: L('kpi05_couts_type').slice().sort((a, b) => b[5] - a[5]).map(r => ({ nom: t(r[0]), v: { m: r[5] }, extra: [[dollars(r[2]), 'moyenne'], [dollars(r[4]), 'maximum']] })), series: [{ cle: 'm', couleur: 'var(--s1)', nom: 'Médiane' }], format: dollars, log: true }),
+  table: () => tableau([{ nom: 'Type' }, { nom: 'Médiane', n: 1 }, { nom: 'Moyenne', n: 1 }, { nom: 'Maximum', n: 1 }], L('kpi05_couts_type').map(r => [t(r[0]), dollars(r[5]), dollars(r[2]), dollars(r[4])])),
+  note: 'La moyenne est tirée vers le haut par quelques très gros projets : la médiane donne le coût typique.',
+});
+carte(blocs.couts, {
+  titre: 'Part des permis dont le coût a augmenté', sousTitre: 'Parmi les permis dont le coût a été révisé',
+  dessiner: z => barresH(z, { lignes: L('kpi06_revisions').map(r => ({ nom: t(r[0]), v: { p: r[3] / r[1] * 100 }, extra: [[nf.format(r[3]) + ' / ' + nf.format(r[1]), 'permis'], [dollars(r[2]), 'écart moyen']] })).sort((a, b) => b.v.p - a.v.p), series: [{ cle: 'p', couleur: 'var(--s1)', nom: 'Hausse' }], format: v => nf.format(Math.round(v)) + ' %' }),
+  table: () => tableau([{ nom: 'Type' }, { nom: 'Permis révisés', n: 1 }, { nom: 'En hausse', n: 1 }, { nom: 'En baisse', n: 1 }, { nom: 'Écart moyen', n: 1 }], L('kpi06_revisions').map(r => [t(r[0]), nf.format(r[1]), nf.format(r[3]), nf.format(r[4]), dollars(r[2])])),
+  note: 'Les autres permis révisés gardent le même montant.',
+});
+carte(blocs.couts, {
+  titre: 'Montant total des travaux par quartier', sousTitre: 'Coût estimé cumulé, en dollars',
+  dessiner: z => barresH(z, { lignes: L('kpi08_couts_quartier').map(r => ({ nom: r[0], v: { e: r[2] }, extra: [[dollars(r[3]), 'coût révisé cumulé'], [nf.format(r[1]), 'permis']] })), series: [{ cle: 'e', couleur: 'var(--s1)', nom: 'Estimé' }], format: dollars }),
+  table: () => tableau([{ nom: 'Quartier' }, { nom: 'Estimé', n: 1 }, { nom: 'Révisé', n: 1 }, { nom: 'Permis', n: 1 }], L('kpi08_couts_quartier').map(r => [r[0], dollars(r[2]), dollars(r[3]), nf.format(r[1])])),
+});
+carte(blocs.couts, {
+  titre: 'Les permis les plus chers', sousTitre: 'Coût estimé', tableSeule: true, large: true,
+  table: () => tableau([{ nom: 'Permis' }, { nom: 'Type' }, { nom: 'Quartier' }, { nom: 'Estimé', n: 1 }, { nom: 'Révisé', n: 1 }, { nom: 'Statut' }], L('kpi07_plus_chers').map(r => [r[0], t(r[1]), r[2], dollars(r[4]), r[5] === null ? '' : dollars(r[5]), STATUTS[r[6]] || r[6]])),
+  note: 'Le premier, 921 M$ pour une modification au guichet qui a expiré, ressemble à une erreur de saisie.',
+});
+
+// ===== Délais et statuts =====
+const S2 = [{ cle: 'moy', couleur: 'var(--s1)', nom: 'Moyenne', etiquette: true }, { cle: 'med', couleur: 'var(--s2)', nom: 'Médiane', etiquette: true }];
+carte(blocs.delais, {
+  titre: 'Délai entre dépôt et délivrance', sousTitre: 'En jours, par type de travaux',
+  dessiner: z => { legende(z, S2); barresH(z, { lignes: L('kpi09_delais_type').map(r => ({ nom: t(r[0]), v: { moy: r[2], med: r[5] }, extra: [[jours(r[4]), 'maximum']] })), series: S2, format: v => nf.format(v) }); },
+  table: () => tableau([{ nom: 'Type' }, { nom: 'Moyenne', n: 1 }, { nom: 'Médiane', n: 1 }, { nom: 'Maximum', n: 1 }, { nom: 'Permis', n: 1 }], L('kpi09_delais_type').map(r => [t(r[0]), jours(r[2]), jours(r[5]), jours(r[4]), nf.format(r[1])])),
+});
+carte(blocs.delais, {
+  titre: 'Délai moyen par district', sousTitre: 'En jours, 8 districts les plus lents sur 11',
+  dessiner: z => barresH(z, { lignes: L('kpi12_districts').map(r => ({ nom: 'District ' + r[0], v: { d: r[2] }, extra: [[nf.format(r[1]), 'permis'], [dollars(r[3]), 'coût moyen']] })), series: [{ cle: 'd', couleur: 'var(--s1)', nom: 'Délai' }], format: jours, libelleLarg: 110 }),
+  table: () => tableau([{ nom: 'District' }, { nom: 'Délai moyen', n: 1 }, { nom: 'Permis', n: 1 }, { nom: 'Coût moyen', n: 1 }], L('kpi12_districts').map(r => [r[0], jours(r[2]), nf.format(r[1]), dollars(r[3])])),
+});
+carte(blocs.delais, {
+  titre: 'Statut actuel des permis', sousTitre: 'Part de l\'ensemble des permis', large: true,
+  dessiner: z => {
+    const st = L('kpi10_statuts'), total = 1128405, autres = total - st.slice(0, 4).reduce((a, r) => a + r[1], 0);
+    segmentee(z, { format: nf.format.bind(nf), parts: [
+      { nom: 'Achevé', v: st[0][1], couleur: 'var(--good)' },
+      { nom: 'Délivré, en cours', v: st[1][1], couleur: 'var(--s1)' },
+      { nom: 'Expiré', v: st[2][1], couleur: 'var(--serious)', sombre: false },
+      { nom: 'Annulé', v: st[3][1], couleur: 'var(--critical)' },
+      { nom: 'Autres (déposé, retiré...)', v: autres, couleur: 'var(--other)' },
+    ] });
+  },
+  table: () => tableau([{ nom: 'Statut' }, { nom: 'Permis', n: 1 }, { nom: 'Part', n: 1 }], L('kpi10_statuts').map(r => [STATUTS[r[0]] || r[0], nf.format(r[1]), pct(r[2])])),
+});
+carte(blocs.delais, {
+  titre: 'Permis expirés ou annulés sans achèvement', sousTitre: 'Projets abandonnés, par type', large: true,
+  dessiner: z => barresH(z, { largeur: 1100, libelleLarg: 260, lignes: L('kpi11_abandons').map(r => ({ nom: t(r[0]), v: { n: r[1] }, extra: r[2] ? [[dollars(r[2]), 'coût moyen']] : [] })), series: [{ cle: 'n', couleur: 'var(--s1)', nom: 'Abandons' }], format: compact }),
+  table: () => tableau([{ nom: 'Type' }, { nom: 'Abandons', n: 1 }, { nom: 'Coût moyen', n: 1 }], L('kpi11_abandons').map(r => [t(r[0]), nf.format(r[1]), r[2] ? dollars(r[2]) : ''])),
+});
+
+// ===== Usages =====
+const USAGES = { '1 family dwelling': 'Maison individuelle', '2 family dwelling': 'Deux logements', 'apartments': 'Appartements', 'retail sales': 'Commerce', 'food/beverage handling': 'Restauration', 'vacant lot': 'Terrain nu', 'office': 'Bureaux' };
+const u = s => USAGES[s] || s;
+carte(blocs.usages, {
+  titre: 'Changements d\'usage les plus fréquents', sousTitre: 'Nombre de permis, usage avant vers usage après',
+  dessiner: z => barresH(z, { libelleLarg: 290, lignes: L('kpi13_changements_usage').map(r => ({ nom: u(r[0]) + ' → ' + u(r[1]), v: { n: r[2] } })), series: [{ cle: 'n', couleur: 'var(--s1)', nom: 'Permis' }], format: v => nf.format(v) }),
+  table: () => tableau([{ nom: 'Avant' }, { nom: 'Après' }, { nom: 'Permis', n: 1 }], L('kpi13_changements_usage').map(r => [u(r[0]), u(r[1]), nf.format(r[2])])),
+});
+carte(blocs.usages, {
+  titre: 'Logements gagnés par quartier', sousTitre: 'Logements proposés moins logements existants',
+  dessiner: z => barresH(z, { lignes: L('kpi16_logements').map(r => ({ nom: r[0], v: { g: Math.round(r[3]) }, extra: [[pct(r[4]), 'de densification']] })), series: [{ cle: 'g', couleur: 'var(--s1)', nom: 'Logements' }], format: compact }),
+  table: () => tableau([{ nom: 'Quartier' }, { nom: 'Gain', n: 1 }, { nom: 'Densification', n: 1 }], L('kpi16_logements').map(r => [r[0], nf.format(Math.round(r[3])), pct(r[4])])),
+  note: 'Les totaux d\'unités existantes additionnent toutes les lignes de permis : un même immeuble est compté à chaque permis. Le gain reste lisible, les volumes absolus non.',
+});
+carte(blocs.usages, {
+  titre: 'Type de construction des bâtiments concernés', sousTitre: 'Part des permis selon la structure existante', large: true,
+  dessiner: z => { const r = L('kpi15_construction'); segmentee(z, { format: nf.format.bind(nf), parts: [
+    { nom: 'Ossature bois (type 5)', v: r[0][1], couleur: 'var(--s1)' },
+    { nom: 'Béton ou acier résistant au feu (type 1)', v: r[1][1], couleur: 'var(--s2)' },
+    { nom: 'Type 3', v: r[2][1], couleur: 'var(--s3)' },
+    { nom: 'Types 2 et 4', v: r[3][1] + r[4][1], couleur: 'var(--s4)', sombre: true },
+  ] }); },
+  table: () => tableau([{ nom: 'Type' }, { nom: 'Permis', n: 1 }, { nom: 'Part', n: 1 }, { nom: 'Coût moyen', n: 1 }], L('kpi15_construction').map(r => [r[0], nf.format(r[1]), pct(r[3]), dollars(r[2])])),
+});
+
+// ===== Acteurs =====
+const ROLES = { 'contractor': 'Entrepreneur', 'authorized agent-others': 'Mandataire', 'architect': 'Architecte', 'engineer': 'Ingénieur', 'lessee': 'Locataire', 'pmt consultant/expediter': 'Consultant permis', 'designer': 'Concepteur', 'project contact': 'Contact projet' };
+carte(blocs.acteurs, {
+  titre: 'Permis par rôle d\'intervenant', sousTitre: 'Nombre de permis distincts',
+  dessiner: z => barresH(z, { lignes: L('kpi17_roles').map(r => ({ nom: ROLES[r[0]] || r[0], v: { n: r[1] }, extra: [[nf.format(r[2]), 'contacts']] })), series: [{ cle: 'n', couleur: 'var(--s1)', nom: 'Permis' }], format: compact, libelleLarg: 160 }),
+  table: () => tableau([{ nom: 'Rôle' }, { nom: 'Permis', n: 1 }, { nom: 'Contacts', n: 1 }], L('kpi17_roles').map(r => [ROLES[r[0]] || r[0], nf.format(r[1]), nf.format(r[2])])),
+});
+carte(blocs.acteurs, {
+  titre: 'Permis sans aucun contact renseigné', sousTitre: 'Part des permis, par type de travaux',
+  dessiner: z => barresH(z, { lignes: L('kpi20_sans_contact').slice().sort((a, b) => b[4] - a[4]).map(r => ({ nom: t(r[0]), v: { p: r[4] }, extra: [[nf.format(r[2]) + ' / ' + nf.format(r[1]), 'permis']] })), series: [{ cle: 'p', couleur: 'var(--s1)', nom: 'Sans contact' }], format: v => nf.format(Math.round(v)) + ' %' }),
+  table: () => tableau([{ nom: 'Type' }, { nom: 'Sans contact', n: 1 }, { nom: 'Permis', n: 1 }, { nom: 'Taux', n: 1 }], L('kpi20_sans_contact').map(r => [t(r[0]), nf.format(r[2]), nf.format(r[1]), pct(r[4])])),
+  note: 'Taux recalculé sur le nombre réel de permis. La première version divisait par le nombre de lignes après jointure, ce qui sous-estimait le taux.',
+});
+carte(blocs.acteurs, {
+  titre: 'Entreprises les plus présentes', sousTitre: 'Hors « Owner » (le propriétaire lui-même)',
+  dessiner: z => barresH(z, { lignes: L('kpi18_entreprises').slice(1).map(r => ({ nom: r[0], v: { n: r[1] }, extra: [[String(r[2]), 'rôles différents'], [dollars(r[3]), 'coût moyen des projets']] })), series: [{ cle: 'n', couleur: 'var(--s1)', nom: 'Permis' }], format: v => nf.format(v) }),
+  table: () => tableau([{ nom: 'Entreprise' }, { nom: 'Permis', n: 1 }, { nom: 'Rôles', n: 1 }, { nom: 'Coût moyen', n: 1 }], L('kpi18_entreprises').map(r => [r[0], nf.format(r[1]), r[2], dollars(r[3])])),
+});
+carte(blocs.acteurs, {
+  titre: 'Intervenants par permis', sousTitre: 'Nombre moyen de contacts par permis',
+  dessiner: z => barresH(z, { lignes: L('kpi19_contacts_par_permis').map(r => ({ nom: t(r[0]), v: { m: r[3] }, extra: [[dollars(r[4]), 'coût moyen']] })), series: [{ cle: 'm', couleur: 'var(--s1)', nom: 'Contacts' }], format: v => nf1.format(v) }),
+  table: () => tableau([{ nom: 'Type' }, { nom: 'Contacts par permis', n: 1 }, { nom: 'Coût moyen', n: 1 }], L('kpi19_contacts_par_permis').map(r => [t(r[0]), nf1.format(r[3]), dollars(r[4])])),
+  note: 'Plus le projet est gros, plus il mobilise d\'intervenants : 1,6 en moyenne sur le neuf contre 0,6 en rénovation.',
+});
+
+// Ouvre l'onglet indiqué dans l'adresse
+const ancre = location.hash.slice(1);
+if (ancre && document.getElementById('onglet-' + ancre)) document.getElementById('onglet-' + ancre).click();
+</script>
+</body>
+</html>
