@@ -12,7 +12,7 @@ Quatre tableaux de bord sur le lien entre usage du numérique, sommeil, stress e
 |---|---|
 | Données | « Mental Health vs Technology Usage » (jeu publié en ligne) : 10 000 répondants, 14 colonnes |
 | Outils | Tableau, Python (pandas, SciPy, matplotlib), Jupyter |
-| Livrables | [Notebook d'audit](notebooks/audit.ipynb), classeur Tableau d'origine, [présentation (PDF)](presentation/presentation.pdf) |
+| Livrables | [Notebook d'audit](notebooks/audit.ipynb), classeur Tableau corrigé, [présentation (PDF)](presentation/presentation.pdf) |
 
 ## Trois signes que les données sont fabriquées
 
@@ -48,16 +48,35 @@ Le « score global de bien-être » du projet était calculé comme `0,4 × sant
 3. Ne jamais mettre dans un indicateur la variable dont on veut mesurer l'effet.
 4. Vérifier la source : une vraie enquête nomme son organisme, son échantillonnage et ses questions.
 
+## Les tableaux de bord : défauts de construction corrigés
+
+En plus du problème de fond, les tableaux de bord avaient leurs propres défauts. Le classeur corrigé ([`tableau/bien_etre_numerique.twbx`](tableau/bien_etre_numerique.twbx)) les reprend un par un, par programme ([`src/corriger_tableau.py`](src/corriger_tableau.py)) :
+
+| Défaut | Correction |
+|---|---|
+| « Corrélations » tracées sur 5 moyennes (une par tranche d'âge) | Un point par répondant |
+| Carte de chaleur illisible (classes de 0,17 h de sommeil) | Classes de 1 h de sommeil et 2 h d'écran |
+| Indice d'équilibre = moyenne des ratios sommeil / écran, affiché en % | Ratio des totaux, affiché en nombre |
+| « Santé mentale moyenne 2,5 / 4 » : moyenne de catégories | Part des répondants en bonne ou excellente santé mentale |
+| Scores composites annoncés « sur 5 » | Renommés avec leur vraie échelle, le sommeil signalé dans l'indice de bien-être |
+| Valeurs à 5 ou 6 décimales (stress 1,997015) | Une décimale pour les heures, deux pour le stress |
+| Tranches d'âge triées par valeur, niveaux de santé mentale par ordre alphabétique | Ordre des âges ; de « Mauvaise » à « Excellente », couleurs en dégradé |
+| Libellés en anglais, fautes (« Répartitons », « soutient », « santé mental »), emojis | Titres réécrits, champs et valeurs en français |
+| Source présentée comme une enquête | Mention « jeu de données synthétique » dans chaque pied de page |
+
+La version rendue en cours reste disponible dans [`tableau/bien_etre_numerique_origine.twbx`](tableau/bien_etre_numerique_origine.twbx).
+
 ## Organisation
 
 ```
 donnees/bien_etre_numerique.csv     extrait du classeur Tableau (10 000 lignes)
 notebooks/audit.ipynb               audit complet, tests et graphiques
-tableau/bien_etre_numerique.twbx    classeur Tableau d'origine
+tableau/                            classeurs Tableau corrigé et d'origine
+src/corriger_tableau.py             corrections du classeur
 figures/                            graphiques de l'audit et captures d'origine
 presentation/                       support de présentation (PDF)
 ```
 
-Les tableaux de bord d'origine sont conservés tels quels : leurs moyennes sont justes, c’est leur interprétation qui ne l’était pas.
+Tableau de bord d'origine, pour comparaison :
 
 ![Tableau de bord d'origine](figures/origine/dashboard2.png)
