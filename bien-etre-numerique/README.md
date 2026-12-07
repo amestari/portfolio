@@ -1,0 +1,63 @@
+# Bien-être numérique : ce que les données ne disent pas
+
+Projet de Business Intelligence sous Tableau, ECAM-EPMI (cycle ingénieur, Convergence Énergie & Data).
+
+Quatre tableaux de bord sur le lien entre usage du numérique, sommeil, stress et santé mentale, à partir d'une enquête de 10 000 répondants. En auditant les données en Python, j'ai découvert que **le jeu de données est synthétique** : chaque variable est tirée au hasard, indépendamment des autres. Aucune des conclusions du projet d'origine ne tient. Ce dépôt documente cet audit.
+
+![Les 36 corrélations entre variables, toutes proches de zéro](figures/correlations.png)
+
+## En bref
+
+| | |
+|---|---|
+| Données | « Mental Health vs Technology Usage » (jeu publié en ligne) : 10 000 répondants, 14 colonnes |
+| Outils | Tableau, Python (pandas, SciPy, matplotlib), Jupyter |
+| Livrables | [Notebook d'audit](notebooks/audit.ipynb), classeur Tableau d'origine, [présentation (PDF)](presentation/presentation.pdf) |
+
+## Trois signes que les données sont fabriquées
+
+1. **Des distributions plates.** L'âge, le sommeil, le temps d'écran, le jeu vidéo suivent tous une loi uniforme : autant de répondants dorment 4 h que 9 h.
+2. **Des catégories parfaitement égales.** Un tiers de stress faible, moyen, élevé ; un quart par niveau de santé mentale ; un tiers d'hommes, de femmes et « autre ». Aucune valeur manquante.
+3. **Aucun lien entre variables.** Les 36 corrélations sont comprises entre -0,03 et +0,03. Sur 36 tests, 2 dépassent le seuil de hasard, exactement ce qu'on attend par chance.
+
+![Distributions des variables numériques](figures/distributions.png)
+
+## Les conclusions d'origine, vérifiées
+
+| Affirmation du projet | Mesuré | p-valeur | Verdict |
+|---|---|---|---|
+| Plus d'écran, plus de stress | corrélation -0,016 | 0,11 | non confirmée |
+| Dormir plus de 7 h améliore la santé mentale | 2,50 contre 2,51 sur 4 | 0,48 | non confirmée |
+| Le soutien psychologique réduit le stress | 2,01 avec contre 1,99 sans | 0,22 | non confirmée |
+| Stress plus élevé chez les 36-45 ans | de 1,97 à 2,02 selon l'âge | 0,14 | non confirmée |
+| Les 18-25 et 46-55 ans plus exposés aux écrans | de 7,8 à 8,1 h selon l'âge | 0,19 | non confirmée |
+| Plus de jeu vidéo, moins de sommeil | corrélation +0,010 | 0,30 | non confirmée |
+
+![Stress moyen selon le temps d'écran, avec marge d'erreur](figures/stress_ecran.png)
+
+Les écarts visibles dans les tableaux de bord (stress de 1,97 à 2,02 selon l'âge) venaient de la lecture des décimales, sans marge d'erreur.
+
+## Un score de bien-être circulaire
+
+Le « score global de bien-être » du projet était calculé comme `0,4 × santé mentale + 0,3 × (3 - stress) + 0,3 × sommeil`. Le sommeil étant dans la formule, le score monte forcément avec le sommeil (corrélation de 0,63), alors que le vrai lien entre sommeil et santé mentale est nul (-0,009). L'échelle annoncée « sur 5 » allait en réalité de 1,6 à 4,9.
+
+## Ce que j'en retiens
+
+1. Regarder les distributions avant les moyennes.
+2. Tester une différence avant de la commenter : 0,05 point sur une échelle de 1 à 3 ne veut rien dire sans marge d'erreur.
+3. Ne jamais mettre dans un indicateur la variable dont on veut mesurer l'effet.
+4. Vérifier la source : une vraie enquête nomme son organisme, son échantillonnage et ses questions.
+
+## Organisation
+
+```
+donnees/bien_etre_numerique.csv     extrait du classeur Tableau (10 000 lignes)
+notebooks/audit.ipynb               audit complet, tests et graphiques
+tableau/bien_etre_numerique.twbx    classeur Tableau d'origine
+figures/                            graphiques de l'audit et captures d'origine
+presentation/                       support de présentation (PDF)
+```
+
+Les tableaux de bord d'origine sont conservés tels quels : leurs moyennes sont justes, c’est leur interprétation qui ne l’était pas.
+
+![Tableau de bord d'origine](figures/origine/dashboard2.png)
