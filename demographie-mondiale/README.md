@@ -4,7 +4,7 @@ Projet de Business Intelligence sous Tableau, ECAM-EPMI (cycle ingénieur, Conve
 
 Quatre tableaux de bord interactifs sur la population de 233 pays et territoires en 2025 : répartition, croissance, structure par âge et urbanisation, et les liens entre ces indicateurs. Le projet a ensuite été audité en Python, ce qui a mis au jour plusieurs erreurs de calcul, corrigées dans le classeur.
 
-**[Voir les tableaux de bord en ligne sur Tableau Public](https://public.tableau.com/views/population_mondiale_2025-2/Tableaudebord4)**
+**[Voir les tableaux de bord en ligne sur Tableau Public](https://public.tableau.com/views/Populationmondiale2025/Tableaudebord4)**
 
 ![Indicateurs par continent](figures/continents.png)
 
@@ -14,7 +14,7 @@ Quatre tableaux de bord interactifs sur la population de 233 pays et territoires
 |---|---|
 | Données | Worldometer 2025, d'après les projections des Nations unies : 233 pays, 11 indicateurs |
 | Outils | Tableau, Python (pandas, matplotlib), Jupyter |
-| Livrables | [Tableaux de bord en ligne](https://public.tableau.com/views/population_mondiale_2025-2/Tableaudebord4), classeur Tableau corrigé, notebook d'audit, [présentation (PDF)](presentation/presentation.pdf) |
+| Livrables | [Tableaux de bord en ligne](https://public.tableau.com/views/Populationmondiale2025/Tableaudebord4), classeur Tableau corrigé, notebook d'audit, [présentation (PDF)](presentation/presentation.pdf) |
 
 ## Ce que montrent les données
 
