@@ -15,6 +15,7 @@ Usage : python src/corriger_tableau.py ORIGINE.twb SORTIE.twb
    des répondants en bonne ou excellente santé mentale ; les scores composites renommés
    avec leur vraie échelle.
 """
+USER_NS = "http://www.tableausoftware.com/xml/user"
 import re
 import sys
 
@@ -257,6 +258,14 @@ def main(origine, sortie):
     for run in r.iter("run"):
         if run.text and "Technology Usage Survey (2025)" in run.text:
             run.text = run.text.replace("Survey (2025)", "Survey (2025), jeu de données synthétique")
+    # Sélections enregistrées : le tableau de bord s'ouvrait filtré sur 18-25 ans
+    for sel in list(r.iter("selection-collection")):
+        sel.getparent().remove(sel)
+    # Filtres d'action figés sur une valeur (dernier clic enregistré) : remis à « tout »
+    for gf in r.iter("groupfilter"):
+        if gf.get("function") == "member" and gf.get(f"{{{USER_NS}}}ui-action-filter"):
+            gf.set("function", "level-members")
+            del gf.attrib["member"]
 
     arbre.write(sortie, encoding="utf-8", xml_declaration=True)
     print("écrit :", sortie)
